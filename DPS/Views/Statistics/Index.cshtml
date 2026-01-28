@@ -1,0 +1,147 @@
+@{
+    ViewData["Title"] = "Báo cáo & Thống kê";
+    var heroes = (List<(DPS.Models.Member, int)>)ViewBag.Heroes;
+    var bombs = (List<(DPS.Models.Member, int)>)ViewBag.Bombs;
+    var totalTasks = (int)ViewBag.TotalTasks;
+    var completedTasks = (int)ViewBag.CompletedTasks;
+    var completionRate = (string)ViewBag.CompletionRate;
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>📊 Báo cáo & Thống kê</h2>
+        </div>
+    </div>
+
+    <!-- ========== TỔNG QUAN ========== -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="card-header">📋 Tổng số công việc</div>
+                <div class="stat-number">@totalTasks</div>
+                <div class="stat-label">task</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="card-header">✅ Công việc hoàn thành</div>
+                <div class="stat-number">@completedTasks</div>
+                <div class="stat-label">task</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card">
+                <div class="card-header">📈 Tỷ lệ hoàn thành</div>
+                <div class="stat-number">@completionRate%</div>
+                <div class="stat-label">hoàn thành</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOP 3 NGƯỜI GÁNH TEAM ========== -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-header">🦸 Top 3 Gánh Team</div>
+                <div class="card-header" style="font-size: 14px; border: none; margin-top: 10px; margin-bottom: 10px; color: #666;">
+                    (Hoàn thành nhiều task nhất)
+                </div>
+
+                @if (heroes == null || heroes.Count == 0)
+                {
+                    <div class="alert alert-info">
+                        Chưa có dữ liệu. Thêm công việc và gán cho thành viên!
+                    </div>
+                }
+                else
+                {
+                    <div class="ranking-table">
+                        @{
+                            var medals = new[] { "🥇", "🥈", "🥉" };
+                        }
+
+                        @for (int i = 0; i < heroes.Count; i++)
+                        {
+                            var (hero, count) = heroes[i];
+                            <div class="ranking-row">
+                                <div class="ranking-badge ranking-@(i + 1)st" style="@(i + 1 > 3 ? "display:none;" : "")">
+                                    @medals[i]
+                                </div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">
+                                        @if (hero.Role == "Leader")
+                                        {
+                                            <span>👑 </span>
+                                        }
+                                        @hero.FullName
+                                    </div>
+                                    <div class="ranking-email">@hero.Email</div>
+                                </div>
+                                <div class="ranking-count">@count</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ========== TOP 3 BOM MÌN ========== -->
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-header">💣 Top 3 Bom Mìn</div>
+                <div class="card-header" style="font-size: 14px; border: none; margin-top: 10px; margin-bottom: 10px; color: #666;">
+                    (Bỏ cuộc nhiều nhất)
+                </div>
+
+                @if (bombs == null || bombs.Count == 0)
+                {
+                    <div class="alert alert-info">
+                        Tốt lắm! Chưa ai bỏ cuộc cả! 🎉
+                    </div>
+                }
+                else
+                {
+                    <div class="ranking-table">
+                        @for (int i = 0; i < bombs.Count; i++)
+                        {
+                            var (bomb, count) = bombs[i];
+                            var badgeClass = i == 0 ? "ranking-1st" : (i == 1 ? "ranking-2nd" : "ranking-3rd");
+                            <div class="ranking-row" style="background-color: #fff3cd;">
+                                <div class="ranking-badge @badgeClass">
+                                    @(i + 1)
+                                </div>
+                                <div class="ranking-info">
+                                    <div class="ranking-name">
+                                        @if (bomb.Role == "Leader")
+                                        {
+                                            <span>👑 </span>
+                                        }
+                                        @bomb.FullName
+                                    </div>
+                                    <div class="ranking-email">@bomb.Email</div>
+                                </div>
+                                <div class="ranking-count" style="color: #dc3545;">@count</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ACTION BUTTONS ========== -->
+    <div class="row mt-4 mb-4">
+        <div class="col-md-12 text-center">
+            <a href="@Url.Action("Index", "Deadline")" class="btn btn-primary btn-lg">
+                📋 Quản lý Deadline
+            </a>
+            <a href="@Url.Action("Index", "Member")" class="btn btn-info btn-lg ml-2">
+                👥 Quản lý Thành viên
+            </a>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-lg ml-2">
+                🏠 Trang chủ
+            </a>
+        </div>
+    </div>
+</div>

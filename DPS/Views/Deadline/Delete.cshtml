@@ -1,0 +1,107 @@
+@model DPS.Models.Deadline
+
+@{
+    ViewData["Title"] = "Xóa deadline";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="dashboard-card" style="border-color: #dc3545;">
+                <div class="card-header" style="background-color: #dc3545; color: white;">⚠️ Xác nhận xóa deadline</div>
+
+                <div class="alert alert-warning mt-4" role="alert">
+                    <strong>⚠️ Cảnh báo:</strong> Bạn sắp xóa deadline <strong>@Model.TaskName</strong>. Tất cả các công việc gán cho deadline này cũng sẽ bị xóa. Hành động này không thể hoàn tác!
+                </div>
+
+                <div class="mt-4">
+                    <h5>Thông tin deadline:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Tên công việc:</strong> @Model.TaskName</p>
+                            <p><strong>Mô tả:</strong></p>
+                            <p style="border-left: 3px solid #007bff; padding-left: 10px;">
+                                @if (!string.IsNullOrEmpty(Model.Description))
+                                {
+                                    @Model.Description
+                                }
+                                else
+                                {
+                                    <em>Không có mô tả</em>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Hạn chót:</strong> @Model.DueDate.ToString("dd/MM/yyyy HH:mm")</p>
+                            <p><strong>Độ phức tạp:</strong>
+                                <span class="badge complexity-@Model.Complexity">
+                                    @switch (Model.Complexity)
+                                    {
+                                        case 1:
+                                            <text>Dễ ợt 😎</text>
+                                            break;
+                                        case 2:
+                                            <text>Bình thường 😐</text>
+                                            break;
+                                        case 3:
+                                            <text>Khó 😰</text>
+                                            break;
+                                        case 4:
+                                            <text>Rất khó 😱</text>
+                                            break;
+                                        case 5:
+                                            <text>Khóc thét 😭</text>
+                                            break;
+                                    }
+                                </span>
+                            </p>
+                            <p><strong>Số người gán:</strong> <span class="badge badge-info">@Model.Assignments.Count</span></p>
+                        </div>
+                    </div>
+
+                    @if (Model.Assignments.Count > 0)
+                    {
+                        <div class="alert alert-info mt-3">
+                            <strong>ℹ️ Thông tin:</strong> Có <strong>@Model.Assignments.Count</strong> công việc sẽ bị xóa:
+                            <ul class="mt-2 mb-0">
+                                @foreach (var assignment in Model.Assignments)
+                                {
+                                    <li>@assignment.Member?.FullName - Trạng thái: 
+                                        @switch (assignment.Status)
+                                        {
+                                            case 0:
+                                                <text>Chưa làm</text>
+                                                break;
+                                            case 1:
+                                                <text>Đang làm</text>
+                                                break;
+                                            case 2:
+                                                <text>Đã nộp</text>
+                                                break;
+                                            case 3:
+                                                <text>Bỏ cuộc</text>
+                                                break;
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+
+                <form asp-action="Delete" method="post" class="mt-4">
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-danger btn-lg btn-block">
+                            <i class="fas fa-trash"></i> Xác nhận xóa
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg btn-block mt-2">
+                            Hủy bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

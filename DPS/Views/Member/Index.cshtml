@@ -1,0 +1,89 @@
+@model List<DPS.Models.Member>
+
+@{
+    ViewData["Title"] = "Member Management";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>👥 Team Members</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-primary">
+                ➕ Add Member
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info fade-in">
+            No members found. <a href="@Url.Action("Create")" class="alert-link">Add one now!</a>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-card">
+            <div class="table-responsive">
+                <table class="table table-light table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Panic Level</th>
+                            <th>Role</th>
+                            <th>Tasks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var member in Model)
+                        {
+                            <tr>
+                                <td><strong>#@member.Id</strong></td>
+                                <td>@member.FullName</td>
+                                <td><small>@member.Email</small></td>
+                                <td>
+                                    <div class="progress" style="height: 24px; width: 120px;">
+                                        @{
+                                            var width = member.PanicLevel;
+                                            var color = member.PanicLevel < 30 ? "success" : (member.PanicLevel < 70 ? "warning" : "danger");
+                                            var progressClass = member.PanicLevel < 30 ? "bg-success" : (member.PanicLevel < 70 ? "bg-warning" : "bg-danger");
+                                        }
+                                        <div class="progress-bar @progressClass" role="progressbar" 
+                                             style="width: @width%;" aria-valuenow="@width" aria-valuemin="0" aria-valuemax="100">
+                                            <small style="font-weight: 600;">@member.PanicLevel%</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (member.Role == "Leader")
+                                    {
+                                        <span class="badge badge-primary">👑 Leader</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Member</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge badge-info">@member.Assignments.Count</span>
+                                </td>
+                                <td>
+                                    <a href="@Url.Action("Details", new { id = member.Id })" 
+                                       class="btn btn-sm btn-info" title="View">👁️</a>
+                                    <a href="@Url.Action("Edit", new { id = member.Id })" 
+                                       class="btn btn-sm btn-warning" title="Edit">✏️</a>
+                                    <a href="@Url.Action("Delete", new { id = member.Id })" 
+                                       class="btn btn-sm btn-danger" title="Delete">🗑️</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

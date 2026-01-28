@@ -1,0 +1,71 @@
+@model DPS.Models.DeadlineCreateViewModel
+
+@{
+    ViewData["Title"] = "Tạo Deadline Mới";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="dashboard-card">
+                <div class="card-header">➕ Tạo Deadline Mới</div>
+
+                <form asp-action="Create" method="post" class="mt-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="form-group">
+                        <label asp-for="TaskName"></label>
+                        <input asp-for="TaskName" class="form-control" placeholder="Ví dụ: Fix bug login" />
+                        <span asp-validation-for="TaskName" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" 
+                                  placeholder="Mô tả chi tiết công việc..."></textarea>
+                        <span asp-validation-for="Description" class="error-message"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="DueDate"></label>
+                            <input asp-for="DueDate" type="datetime-local" class="form-control" value="@DateTime.Now.AddDays(1).ToString("yyyy-MM-ddTHH:mm")" />
+                            <span asp-validation-for="DueDate" class="error-message"></span>
+                            <small class="form-text text-muted">
+                                ⚠️ Phải chọn ngày tương lai!
+                            </small>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Complexity"></label>
+                            <select asp-for="Complexity" class="form-control">
+                                <option value="">-- Chọn độ phức tạp --</option>
+                                <option value="1">1 - Dễ ợt 😎</option>
+                                <option value="2">2 - Bình thường 😐</option>
+                                <option value="3">3 - Khó 😰</option>
+                                <option value="4">4 - Rất khó 😱</option>
+                                <option value="5">5 - Khóc thét 😭 (Tự động gán người gánh!)</option>
+                            </select>
+                            <span asp-validation-for="Complexity" class="error-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-save"></i> Tạo Deadline
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg btn-block mt-2">
+                            Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

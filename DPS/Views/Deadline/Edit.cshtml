@@ -1,0 +1,86 @@
+@model DPS.Models.Deadline
+
+@{
+    ViewData["Title"] = "Sửa deadline";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="dashboard-card">
+                <div class="card-header">✏️ Sửa thông tin deadline</div>
+
+                <form asp-action="Edit" method="post" class="mt-4" novalidate>
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedDate" />
+                    <input type="hidden" asp-for="RowVersion" />
+
+                    <div class="form-group">
+                        <label asp-for="TaskName"></label>
+                        <input asp-for="TaskName" class="form-control" placeholder="Tên công việc" required />
+                        <span asp-validation-for="TaskName" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả chi tiết (không bắt buộc)"></textarea>
+                        <span asp-validation-for="Description" class="error-message"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="DueDate"></label>
+                            <input asp-for="DueDate" type="datetime-local" class="form-control" required />
+                            <small class="form-text text-muted">Ngày và giờ hạn chót</small>
+                            <span asp-validation-for="DueDate" class="error-message"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Complexity"></label>
+                            <select asp-for="Complexity" class="form-control" required>
+                                <option value="">-- Chọn độ phức tạp --</option>
+                                <option value="1">1 - Dễ ợt 😎</option>
+                                <option value="2">2 - Bình thường 😐</option>
+                                <option value="3">3 - Khó 😰</option>
+                                <option value="4">4 - Rất khó 😱</option>
+                                <option value="5">5 - Khóc thét 😭 (Auto-assign)</option>
+                            </select>
+                            <small class="form-text text-muted">5 = Tự động gán cho nhân viên bình tĩnh nhất</small>
+                            <span asp-validation-for="Complexity" class="error-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-save"></i> Cập nhật deadline
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg btn-block mt-2">
+                            Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Format datetime-local input with current datetime
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.querySelector('input[type="datetime-local"]');
+            if (dateInput && dateInput.value) {
+                const date = new Date(dateInput.value);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                dateInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+        });
+    </script>
+}

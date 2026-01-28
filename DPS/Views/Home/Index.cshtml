@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "Deadline Phobia System";
+}
+
+<div class="container mt-5">
+    <div class="row mb-5">
+        <div class="col-md-12 text-center">
+            <h1 class="display-3">📋 Phobia System</h1>
+            <p class="lead mt-3">Hệ thống quản lý "Hội những người sợ Deadline"</p>
+            <hr class="my-4">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100">
+                <div class="card-header">📋 Quản lý Deadline</div>
+                <div style="padding: 20px;">
+                    <p>Tạo, sửa, xóa các công việc cần hoàn thành. Hệ thống sẽ tự động tìm người "gánh team" cho công việc khó nhất.</p>
+                    <a href="@Url.Action("Index", "Deadline")" class="btn btn-primary btn-block mt-3">
+                        Quản lý Deadline
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100">
+                <div class="card-header">👥 Quản lý Thành viên</div>
+                <div style="padding: 20px;">
+                    <p>Thêm thành viên mới, cập nhật mức độ hoảng loạn của họ. Mức độ bình tĩnh (PanicLevel < 30) để được chọn làm người gánh team.</p>
+                    <a href="@Url.Action("Index", "Member")" class="btn btn-info btn-block mt-3">
+                        Quản lý Thành viên
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100">
+                <div class="card-header">📊 Báo cáo & Thống kê</div>
+                <div style="padding: 20px;">
+                    <p>Xem top 3 người gánh team, top 3 bom mìn (bỏ cuộc), và tỷ lệ hoàn thành công việc.</p>
+                    <a href="@Url.Action("Index", "Statistics")" class="btn btn-success btn-block mt-3">
+                        Xem Thống kê
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="dashboard-card bg-light">
+                <div class="card-header">ℹ️ Hướng dẫn sử dụng</div>
+                <div style="padding: 20px;">
+                    <h5 class="mt-4">⚠️ Chú ý:</h5>
+                    <ul>
+                        <li>🔴 Deadline còn < 24 giờ sẽ được tô màu vàng cảnh báo</li>
+                        <li>🔴 Deadline đã quá hạn sẽ được tô màu đỏ và <strong>rung chuyển</strong> liên tục</li>
+                        <li>⏱️ Thời gian còn lại sẽ được cập nhật tự động</li>
+                        <li>🎯 Độ phức tạp 5 = Tự động tìm người gánh team!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-card h-100 {
+    min-height: 350px;
+}
+
+.btn-block {
+    display: block;
+    width: 100%;
+}
+</style>

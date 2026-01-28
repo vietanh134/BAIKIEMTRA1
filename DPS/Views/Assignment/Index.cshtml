@@ -1,0 +1,199 @@
+@model List<DPS.Models.Deadline>
+
+@{
+    ViewData["Title"] = "Assignments";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>🔗 Task Assignments</h2>
+            <p class="text-muted">Manage task assignments for team members</p>
+        </div>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info fade-in">
+            No assignments found. <a href="@Url.Action("Index", "Deadline")" class="alert-link">Create a deadline first!</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var deadline in Model)
+            {
+                <div class="col-md-12 mb-4">
+                    <div class="dashboard-card fade-in">
+                        <div class="card-header">
+                            <strong>📋 @deadline.TaskName</strong>
+                            <span class="badge complexity-@deadline.Complexity float-end" style="margin-left: 10px;">
+                                @switch (deadline.Complexity)
+                                {
+                                    case 1:
+                                        <text>Easy 😎</text>
+                                        break;
+                                    case 2:
+                                        <text>Normal 😐</text>
+                                        break;
+                                    case 3:
+                                        <text>Hard 😰</text>
+                                        break;
+                                    case 4:
+                                        <text>Very Hard 😱</text>
+                                        break;
+                                    case 5:
+                                        <text>Insane 😭</text>
+                                        break;
+                                }
+                            </span>
+                        </div>
+
+                        <div class="card-body">
+                            <p><strong>Due Date:</strong> <span class="badge badge-warning">@deadline.DueDate.ToString("dd/MM/yyyy HH:mm")</span></p>
+                            @if (!string.IsNullOrEmpty(deadline.Description))
+                            {
+                                <p><strong>Description:</strong> @deadline.Description</p>
+                            }
+
+                            @if (deadline.Assignments.Count == 0)
+                            {
+                                <div class="alert alert-warning">
+                                    No assignments for this deadline yet.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>👤 Member</th>
+                                                <th>📧 Email</th>
+                                                <th>😰 Panic %</th>
+                                                <th>📌 Status</th>
+                                                <th>💬 Notes</th>
+                                                <th>⚙️ Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var assignment in deadline.Assignments)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <a href="@Url.Action("Details", "Member", new { id = assignment.Member?.Id })" 
+                                                           class="text-decoration-none" title="Xem chi tiết thành viên">
+                                                            <strong>@assignment.Member?.FullName</strong>
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <a href="mailto:@assignment.Member?.Email" 
+                                                           class="text-decoration-none" title="Gửi email">
+                                                            @assignment.Member?.Email
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <div class="progress" style="height: 20px;">
+                                                            @{
+                                                                var panicLevel = assignment.Member?.PanicLevel ?? 0;
+                                                                var color = panicLevel < 30 ? "success" : (panicLevel < 70 ? "warning" : "danger");
+                                                            }
+                                                            <div class="progress-bar bg-@color" style="width: @panicLevel%;">
+                                                                @panicLevel%
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <form asp-action="UpdateStatus" method="post" style="display: inline;">
+                                                            <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                                            <input type="hidden" name="deadlineId" value="@deadline.Id" />
+                                                            <select name="status" class="form-control form-control-sm" 
+                                                                    onchange="this.form.submit()" style="width: 150px;">
+                                                                @if (assignment.Status == 0)
+                                                                {
+                                                                    <option value="0" selected>Chưa làm</option>
+                                                                    <option value="1">Đang làm</option>
+                                                                    <option value="2">Đã nộp</option>
+                                                                    <option value="3">Bỏ cuộc</option>
+                                                                }
+                                                                else if (assignment.Status == 1)
+                                                                {
+                                                                    <option value="0">Chưa làm</option>
+                                                                    <option value="1" selected>Đang làm</option>
+                                                                    <option value="2">Đã nộp</option>
+                                                                    <option value="3">Bỏ cuộc</option>
+                                                                }
+                                                                else if (assignment.Status == 2)
+                                                                {
+                                                                    <option value="0">Chưa làm</option>
+                                                                    <option value="1">Đang làm</option>
+                                                                    <option value="2" selected>Đã nộp</option>
+                                                                    <option value="3">Bỏ cuộc</option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="0">Chưa làm</option>
+                                                                    <option value="1">Đang làm</option>
+                                                                    <option value="2">Đã nộp</option>
+                                                                    <option value="3" selected>Bỏ cuộc</option>
+                                                                }
+                                                            </select>
+                                                        </form>
+                                                    </td>
+                                                    <td>
+                                                        <small>@assignment.Comment</small>
+                                                    </td>
+                                                    <td>
+                                                        <form asp-action="RemoveAssignment" method="post" style="display: inline;">
+                                                            <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                                            <input type="hidden" name="deadlineId" value="@deadline.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-danger" 
+                                                                    onclick="return confirm('Bạn chắc chắn muốn xóa phân công này?')">
+                                                                🗑️ Xóa
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Add styles for status colors
+        document.addEventListener('DOMContentLoaded', function () {
+            const statusSelects = document.querySelectorAll('select[name="status"]');
+            statusSelects.forEach(select => {
+                const updateStatusColor = () => {
+                    const status = select.value;
+                    select.className = 'form-control form-control-sm';
+                    switch (status) {
+                        case '0':
+                            select.classList.add('border-secondary');
+                            break;
+                        case '1':
+                            select.classList.add('border-warning');
+                            break;
+                        case '2':
+                            select.classList.add('border-success');
+                            break;
+                        case '3':
+                            select.classList.add('border-danger');
+                            break;
+                    }
+                };
+                updateStatusColor();
+                select.addEventListener('change', updateStatusColor);
+            });
+        });
+    </script>
+}

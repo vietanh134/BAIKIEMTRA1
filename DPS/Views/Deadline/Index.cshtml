@@ -1,0 +1,130 @@
+@model List<DPS.Models.Deadline>
+
+@{
+    ViewData["Title"] = "Quản lý Deadline";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>📋 Deadlines Management</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-primary">
+                ➕ Create New Deadline
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info fade-in">
+            No deadlines found. <a href="@Url.Action("Create")" class="alert-link">Create one now!</a>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-card">
+            <div class="table-responsive">
+                <table class="table table-light table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Task Name</th>
+                        <th>Due Date</th>
+                        <th>Remaining</th>
+                        <th>Complexity</th>
+                        <th>Assigned</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var deadline in Model)
+                    {
+                        var now = DateTime.Now;
+                        var isOverdue = deadline.DueDate < now;
+                        var hoursRemaining = (deadline.DueDate - now).TotalHours;
+                        var isUrgent = hoursRemaining >= 0 && hoursRemaining < 24;
+                        var rowClass = isOverdue ? "deadline-row-overdue" : (isUrgent ? "deadline-row-urgent" : "");
+
+                        <tr class="@rowClass">
+                            <td>@deadline.Id</td>
+                            <td>
+                                <strong>@deadline.TaskName</strong>
+                                @if (!string.IsNullOrEmpty(deadline.Description))
+                                {
+                                    <br />
+                                    <small class="text-muted">@deadline.Description.Substring(0, Math.Min(50, deadline.Description.Length))...</small>
+                                }
+                            </td>
+                            <td>
+                                @deadline.DueDate.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>
+                                <span class="countdown" data-due-date="@deadline.DueDate.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                    @{
+                                        var remaining = deadline.DueDate - now;
+                                        if (remaining.TotalSeconds <= 0)
+                                        {
+                                            <span style="color: red; font-weight: bold;">⚠️ Quá hạn!</span>
+                                        }
+                                        else if (remaining.TotalHours < 24)
+                                        {
+                                            <span style="color: orange; font-weight: bold;">@remaining.Hours h @remaining.Minutes m</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@Math.Floor(remaining.TotalDays) ngày</span>
+                                        }
+                                    }
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge complexity-@deadline.Complexity">
+                                    @switch (deadline.Complexity)
+                                    {
+                                        case 1:
+                                            <text>Dễ ợt 😎</text>
+                                            break;
+                                        case 2:
+                                            <text>Bình thường 😐</text>
+                                            break;
+                                        case 3:
+                                            <text>Khó 😰</text>
+                                            break;
+                                        case 4:
+                                            <text>Rất khó 😱</text>
+                                            break;
+                                        case 5:
+                                            <text>Khóc thét 😭</text>
+                                            break;
+                                    }
+                                </span>
+                            </td>
+                            <td>
+                                @deadline.Assignments.Count
+                            </td>
+                            <td>
+                                <a href="@Url.Action("Details", new { id = deadline.Id })" 
+                                   class="btn-action btn-view" title="Xem chi tiết">
+                                    👁️ Xem
+                                </a>
+                                <a href="@Url.Action("Edit", new { id = deadline.Id })" 
+                                   class="btn-action btn-edit" title="Sửa">
+                                    ✏️ Sửa
+                                </a>
+                                <a href="@Url.Action("Delete", new { id = deadline.Id })" 
+                                   class="btn-action btn-delete" title="Xóa">
+                                    🗑️ Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+        </div>
+    }
+</div>
+
+<script src="~/js/dps-countdown.js"></script>

@@ -1,0 +1,65 @@
+@model DPS.Models.MemberCreateViewModel
+
+@{
+    ViewData["Title"] = "Thêm thành viên mới";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="dashboard-card">
+                <div class="card-header">➕ Thêm thành viên mới</div>
+
+                <form asp-action="Create" method="post" class="mt-4" novalidate>
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="FullName"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Họ và tên" required />
+                        <span asp-validation-for="FullName" class="error-message"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="email@example.com" required />
+                        <span asp-validation-for="Email" class="error-message"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label asp-for="PanicLevel"></label>
+                            <input asp-for="PanicLevel" type="number" min="1" max="100" class="form-control" value="30" required />
+                            <small class="form-text text-muted">1-100 (Thấp = Bình tĩnh, Cao = Hoảng loạn)</small>
+                            <span asp-validation-for="PanicLevel" class="error-message"></span>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label asp-for="Role"></label>
+                            <select asp-for="Role" class="form-control" required>
+                                <option value="">-- Chọn vai trò --</option>
+                                <option value="Member" selected>Member</option>
+                                <option value="Leader">👑 Leader</option>
+                            </select>
+                            <span asp-validation-for="Role" class="error-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-save"></i> Thêm thành viên
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg btn-block mt-2">
+                            Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

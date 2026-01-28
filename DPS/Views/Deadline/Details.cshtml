@@ -1,0 +1,211 @@
+@model DPS.Models.Deadline
+
+@{
+    ViewData["Title"] = $"Chi tiết: {Model.TaskName}";
+}
+
+@functions {
+    string GetPanicColor(int panicLevel)
+    {
+        if (panicLevel < 20) return "#28a745"; // Green
+        if (panicLevel < 40) return "#ffc107"; // Yellow
+        if (panicLevel < 60) return "#fd7e14"; // Orange
+        if (panicLevel < 80) return "#dc3545"; // Red
+        return "#721c24"; // Dark Red
+    }
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="dashboard-card">
+                <div class="card-header">📖 Chi tiết Deadline</div>
+
+                <div class="mt-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>📝 Thông tin công việc</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>ID:</strong></td>
+                                    <td>@Model.Id</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tên:</strong></td>
+                                    <td>@Model.TaskName</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mô tả:</strong></td>
+                                    <td>@Model.Description</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hạn chót:</strong></td>
+                                    <td>@Model.DueDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Độ phức tạp:</strong></td>
+                                    <td>
+                                        <span class="badge complexity-@Model.Complexity">
+                                            @switch (Model.Complexity)
+                                            {
+                                                case 1:
+                                                    <text>Dễ ợt 😎</text>
+                                                    break;
+                                                case 2:
+                                                    <text>Bình thường 😐</text>
+                                                    break;
+                                                case 3:
+                                                    <text>Khó 😰</text>
+                                                    break;
+                                                case 4:
+                                                    <text>Rất khó 😱</text>
+                                                    break;
+                                                case 5:
+                                                    <text>Khóc thét 😭</text>
+                                                    break;
+                                            }
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ngày tạo:</strong></td>
+                                    <td>@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h5>👥 Danh sách gán</h5>
+                            @if (Model.Assignments == null || Model.Assignments.Count == 0)
+                            {
+                                <div class="alert alert-info">Chưa có ai được gán công việc này</div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>👤 Thành viên</th>
+                                                <th>📧 Email</th>
+                                                <th>😰 Hoảng loạn</th>
+                                                <th>⏱️ Trạng thái</th>
+                                                <th>🎯 Hành động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var assignment in Model.Assignments)
+                                            {
+                                                <tr>
+                                                    <td><strong>@assignment.Member?.FullName</strong></td>
+                                                    <td>@assignment.Member?.Email</td>
+                                                    <td>
+                                                        <span class="badge" style="background-color: @GetPanicColor(assignment.Member?.PanicLevel ?? 0)">
+                                                            @assignment.Member?.PanicLevel%
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="status-badge status-@assignment.Status">
+                                                            @switch (assignment.Status)
+                                                            {
+                                                                case 0:
+                                                                    <text>Chưa làm</text>
+                                                                    break;
+                                                                case 1:
+                                                                    <text>Đang làm</text>
+                                                                    break;
+                                                                case 2:
+                                                                    <text>Đã nộp</text>
+                                                                    break;
+                                                                case 3:
+                                                                    <text>Bỏ cuộc 😭</text>
+                                                                    break;
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <form asp-action="UpdateAssignmentStatus" method="post" style="display:inline;">
+                                                            <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                                            <input type="hidden" name="deadlineId" value="@Model.Id" />
+                                                            <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
+                                                                <option value="0" selected="@(assignment.Status == 0)">Chưa làm</option>
+                                                                <option value="1" selected="@(assignment.Status == 1)">Đang làm</option>
+                                                                <option value="2" selected="@(assignment.Status == 2)">Đã nộp</option>
+                                                                <option value="3" selected="@(assignment.Status == 3)">Bỏ cuộc</option>
+                                                            </select>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">
+                            ✏️ Sửa
+                        </a>
+                        <a href="@Url.Action("Delete", new { id = Model.Id })" class="btn btn-danger">
+                            🗑️ Xóa
+                        </a>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            ← Quay lại
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Assignment Form -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="dashboard-card">
+                <div class="card-header">➕ Gán thành viên</div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form asp-action="AssignMember" method="post" class="mt-4">
+                    <input type="hidden" name="deadlineId" value="@Model.Id" />
+                    
+                    <div class="form-group mb-3">
+                        <label for="memberId"><strong>Chọn thành viên:</strong></label>
+                        <select id="memberId" name="memberId" class="form-control">
+                            <option value="">-- Chọn thành viên --</option>
+                            @{
+                                var members = ViewBag.Members as List<DPS.Models.Member>;
+                                if (members != null && members.Count > 0)
+                                {
+                                    @foreach (var member in members)
+                                    {
+                                        <option value="@member.Id">@member.FullName - @member.Email</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Gán thành viên
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
